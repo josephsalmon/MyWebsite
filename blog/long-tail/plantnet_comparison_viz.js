@@ -537,7 +537,11 @@ const yDomains = isMobile
 
         tracegroupgap: 4,
         itemsizing: 'constant',
-        itemwidth: isMobile ? 48 : 70,
+        itemwidth: 30,
+        // Fixed width per entry: text measurement is unreliable inside
+        // scaled reveal.js slides and before web fonts are loaded.
+        entrywidthmode: 'pixels',
+        entrywidth: isMobile ? 115 : 135,
 
         groupclick: 'togglegroup'
       },

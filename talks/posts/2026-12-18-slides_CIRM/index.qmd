@@ -73,14 +73,13 @@ python -m ipykernel install --user --name quarto-prez --display-name "Python (qu
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Nunito:wght@200;300;400;500;600;700;800;900&family=Roboto+Mono:wght@300;400&family=Sanchez&display=swap');
 
 svg {
-  font-family: 'Nunito Bold', Arial, sans-serif;
+  font-family: Nunito, Arial, sans-serif;
 }
 
-object[data*=".svg"] text,
-object[data*=".svg"] tspan,
-embed[src*=".svg"] text,
-embed[src*=".svg"] tspan {
+.species-figure svg text,
+.species-figure svg tspan {
   font-family: Nunito, Arial, sans-serif !important;
+  text-rendering: geometricPrecision;
 }
 
 
@@ -3141,9 +3140,9 @@ $$
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 
 
-
-<div id="plantnet-comparison-container" style="width: 100%; height: 500px; margin: 20px 0;">
+<div id="plantnet-comparison-container" style="width: 100%; height: 540px; margin: 0;">
 </div>
+
 
 <script type="module" src="../../../blog/long-tail/plantnet_comparison_viz.js"></script>
 ```
