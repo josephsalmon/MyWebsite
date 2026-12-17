@@ -1,0 +1,3240 @@
+---
+# description: |
+date: "2026-18-12"
+title-slide-attributes:
+  center-title-slide: false
+format:
+  revealjs:
+    # preview-links: true
+    code-link: true
+    highlight-style: a11y
+    width: 1280
+    height: 720
+    theme: local.scss
+    slideNumber: true
+    # jupyter: python3
+    cache: false
+    pdf-separate-fragments: false
+    pdf-max-pages-per-slide: 1
+    view-distance: 100
+    mobile-view-distance: 100
+    chalkboard: false
+    include-in-header:
+      - text: |
+            <script>
+              window.__amdDefine = window.define;
+              window.define = undefined;
+            </script>
+            <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+            <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+            <script src="https://cdn.jsdelivr.net/npm/nouislider@15.8.1/dist/nouislider.min.js"></script>
+            <script>
+              window.define = window.__amdDefine;
+              delete window.__amdDefine;
+            </script>
+bibliography: ../2026-08-25-slides_citizen_sciences/references.bib
+csl: https://www.zotero.org/styles/apa
+cite-method: citeproc
+link-citations: true
+resources:
+    - "*.html"
+    - "*.js"
+    - "*.csv"
+
+---
+
+
+<!--
+
+needed the following and the _environnement at root
+
+conda activate quarto-prez
+python -m ipykernel install --user --name quarto-prez --display-name "Python (quarto-prez)"
+
+ -->
+
+
+::: {.hidden}
+{{
+
+\DeclareMathOperator*{\argmax}{arg\,max}
+\newcommand{\1}{{1\hspace{-3.8pt} 1}}
+
+}}
+:::
+
+
+<style>
+
+/* -------------------------------------------------------------------------- */
+/* Global                                                                     */
+/* -------------------------------------------------------------------------- */
+
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Nunito:wght@200;300;400;500;600;700;800;900&family=Roboto+Mono:wght@300;400&family=Sanchez&display=swap');
+
+svg {
+  font-family: 'Nunito Bold', Arial, sans-serif;
+}
+
+object[data*=".svg"] text,
+object[data*=".svg"] tspan,
+embed[src*=".svg"] text,
+embed[src*=".svg"] tspan {
+  font-family: Nunito, Arial, sans-serif !important;
+}
+
+
+.vertical-line {
+  display: inline-block;
+  height: 410px;
+  margin: 0 10px;
+  border-left: 6px solid #000;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+#refs {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  font-size: 150% !important;
+}
+
+.reveal,
+.reveal .slides,
+.reveal .slides section {
+  overflow: visible !important;
+}
+
+
+/* -------------------------------------------------------------------------- */
+/* Image cards                                                                */
+/* -------------------------------------------------------------------------- */
+
+
+.img-author-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 180px;
+  box-sizing: border-box;
+}
+
+.img-author-img {
+  display: block;
+  position: relative;
+  z-index: 1;
+  width: 100% !important;
+  object-fit: contain !important;
+  background: transparent;
+  border-radius: 8px;
+}
+
+.img-author-overlay,
+.img-author-caption {
+  font-family: Nunito, Arial, sans-serif;
+}
+
+.img-author-overlay {
+  position: absolute;
+  top: 15px;
+  right: 35px;
+  z-index: 2;
+  padding: 1px 6px;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  border-radius: 8px;
+  font-size: 0.5em;
+  font-weight: bold;
+  pointer-events: none;
+}
+
+.img-author-caption {
+  display: block;
+  width: 100%;
+  height: 2.6em;
+  margin-top: 2px;
+  text-align: center;
+  font-size: 0.75em;
+  line-height: 1.3em;
+  color: #222;
+  white-space: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.image-credit {
+  position: absolute;
+  top: 5%;
+  right: 5%;
+  padding: 1px 6px;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  border-radius: 8px;
+  font-size: 0.5em;
+  font-weight: bold;
+  pointer-events: none;
+  font-family: Nunito, Arial, sans-serif;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Statistics                                                                 */
+/* -------------------------------------------------------------------------- */
+
+.stats-layout {
+  display: grid;
+  grid-template-columns: 1fr 0.5fr 1fr;
+  grid-template-rows: 1fr 1fr auto;
+  gap: 14px;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  align-items: stretch;
+}
+
+.stat-card {
+  padding: 1rem 1.15rem;
+  background: #f7f8f6;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.stat-users        { grid-area: 1 / 1; }
+.stat-queries      { grid-area: 2 / 1; }
+.stat-species      { grid-area: 1 / 3; }
+.stat-observations { grid-area: 2 / 3; }
+.stat-storage      { grid-area: 3 / 1 / 4 / -1; }
+
+.stat-tree {
+  grid-area: 1 / 2 / 3 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.stat-tree img {
+  display: block;
+  width: 100%;
+  max-width: none;   /* was 300px — this was the actual bug */
+  height: auto;
+  max-height: 100%;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+.stat-value {
+  font-size: 1.6em;
+  font-weight: 700;
+  color: #047C90;
+  line-height: 1.1;
+}
+
+.stat-label {
+  margin-top: 0.4rem;
+  font-size: 0.85em;
+  font-weight: 600;
+  color: #555;
+}
+
+.stat-detail {
+  margin-top: 0.15rem;
+  font-size: 0.7em;
+  color: #888;
+}
+
+.stats-source {
+  max-width: 980px;
+  margin: 0.8rem auto 0;
+  text-align: right;
+  font-size: 0.65em;
+  color: #999;
+}
+
+@media (max-width: 700px) {
+  .stats-layout {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
+  }
+
+  .stat-tree         { grid-area: 1 / 1 / 2 / 3; }
+  .stat-users        { grid-area: 2 / 1; }
+  .stat-species      { grid-area: 2 / 2; }
+  .stat-queries      { grid-area: 3 / 1; }
+  .stat-observations { grid-area: 3 / 2; }
+  .stat-storage      { grid-area: 4 / 1 / 5 / 3; }
+}
+
+
+/* -------------------------------------------------------------------------- */
+/* PlantNet interactive filter menus                                          */
+/* -------------------------------------------------------------------------- */
+
+:is(#filter-container, #filter-container-2) > div {
+  padding: 5px !important;
+  max-width: 100% !important;
+}
+
+:is(#filter-container, #filter-container-2) > div > div:first-child {
+  margin-bottom: 2px !important;
+  padding-bottom: 2px !important;
+  font-size: 12px !important;
+}
+
+:is(#filter-container, #filter-container-2) > div > div:last-child {
+  gap: 5px !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+}
+
+:is(#filter-container, #filter-container-2) > div > div:last-child > div:nth-child(n + 2) {
+  display: contents !important;
+}
+
+:is(#filter-container, #filter-container-2) div[role="heading"] {
+  display: none !important;
+}
+
+:is(#filter-container, #filter-container-2) label {
+  margin-left: 4px !important;
+  font-size: 10px !important;
+}
+
+:is(#filter-container, #filter-container-2) .status-color-box {
+  width: 10px !important;
+  height: 10px !important;
+  margin-right: 4px !important;
+}
+
+:is(#filter-container, #filter-container-2) input[type="checkbox"] {
+  margin: 0 !important;
+  transform: scale(0.7);
+}
+
+:is(#filter-container, #filter-container-2) > div > div:last-child > div:first-child label {
+  font-size: 11px !important;
+}
+
+:is(#filter-container, #filter-container-2) > div > div:last-child > div > div {
+  padding: 0 !important;
+}
+
+
+/* -------------------------------------------------------------------------- */
+/* Biases                                                                     */
+/* -------------------------------------------------------------------------- */
+
+.biases-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.2rem;
+  max-width: 1050px;
+  margin: 2rem auto 1.5rem;
+}
+
+.bias-card {
+  min-height: 290px;
+  padding: 1.5rem 1.4rem 1.4rem;
+  background: #f7f8f6;
+  border-radius: 16px;
+  text-align: center;
+}
+
+.bias-icon {
+  margin-bottom: 0.7rem;
+  font-size: 2rem;
+  color: #047C90;
+}
+
+.bias-title {
+  margin-bottom: 0.8rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #047C90;
+}
+
+.bias-text {
+  min-height: 3.5em;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: #555;
+}
+
+.bias-examples {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 1rem;
+}
+
+.bias-examples span {
+  padding: 0.3rem 0.65rem;
+  background: white;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  color: #777;
+}
+
+@media (max-width: 800px) {
+  .biases-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bias-card {
+    min-height: auto;
+  }
+}
+
+
+/* Classification challenges overview */
+
+.challenges-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.2rem;
+  max-width: 1050px;
+  margin: 2rem auto 1.5rem;
+}
+
+.challenge-card {
+  background: #f7f8f6;
+  border-radius: 16px;
+  padding: 1.5rem 1.4rem 1.4rem;
+  text-align: left
+}
+
+.challenge-icon {
+  font-size: 3.5rem;
+  color: #047C90;
+  margin-bottom: 0.7rem;
+}
+
+.challenge-card h4 {
+  color: #047C90;
+  font-size: 1.15rem;
+  margin-bottom: 0.6rem;
+}
+
+.challenge-card p {
+  font-size: 0.85em;
+  line-height: 1.4;
+  color: #555;
+}
+
+@media (max-width: 800px) {
+  .challenges-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Image grid / team                                                          */
+/* -------------------------------------------------------------------------- */
+
+.img-author-group-centered {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 0.5em;
+  width: 100%;
+  margin: 0 auto 1em;
+}
+
+.img-author-group-centered.img-4-per-row {
+  gap: 3vw !important;
+}
+
+.img-author-group-centered.img-4-per-row .img-author-container {
+  width: 22vw !important;
+  min-width: 180px;
+  max-width: 24vw;
+}
+
+.team-slide-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1px;
+  max-width: 1200px;
+  margin: 0 auto;
+  font-size: 40%;
+}
+
+.team-member {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 180px;
+  margin-bottom: 10px;
+}
+
+.team-member img + p {
+  margin-top: -2px !important;
+}
+
+</style>
+
+<!------------------------------------------------------------------------ -->
+#### {#title-slide data-menu-title="Title Slide" background="#053660"}
+
+[Citizen science & machine learning for plant Identification: challenges from Pl@ntNet]{.custom-title}
+
+
+<br>
+
+<!-- <hr class="hr-teal"> -->
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="48% border-right:5px solid rgb(0, 0, 0);"}
+
+
+[Joseph Salmon]{.custom-subtitle2}
+
+[IMAG, Univ Montpellier, CNRS, Inria, Montpellier, France]{.custom-subtitle3}
+<div style="text-align: center;">
+
+![](../../images/team_logo.svg){width=100% style="display: block; margin-left: 0; margin-right: auto;"}
+
+</div>
+
+:::
+
+::: {.column width="2%"}
+
+<span class="vertical-line"></span>
+
+:::
+
+::: {.column width="48%"}
+
+<div style="text-align: center;">
+
+
+[Consortium  Pl@ntnet]{.custom-subtitle2}
+
+![](../../images/plantnet_consortium.svg){width=89%}
+
+</div>
+
+:::
+
+::::
+
+
+
+
+### {{< iconify game-icons:palm-tree >}} {{< iconify game-icons:pine-tree >}} {{< iconify game-icons:fruit-tree >}} Plant importance
+<hr>
+
+
+
+::::{.columns}
+
+::: {.column width="50%"}
+
+
+<div style="text-align: center;">
+
+<div style="text-align: center; font-size:2rem">
+
+**The "weight" of plants on Earth**
+
+</div>
+
+<img src="../2026-08-25-slides_citizen_sciences/images/biomass_tall.svg" width="50%" align="middle" >
+
+Biomass on earth  [@bar2018biomass]
+
+</div>
+
+:::
+
+
+
+::: {.column width="50%"}
+
+
+<div style="text-align: center; font-size:2rem">
+
+**The services they provide to us**
+
+</div>
+
+::::{.columns}
+
+::: {.column width="49%"}
+
+- [Provisioning]{.underline}: Food, Medicines ...
+
+<div class="img-author-container" style="width:90%; min-width:120px;margin-left: auto;">
+  <img src="../2026-08-25-slides_citizen_sciences/images/European_honey_bee_extracts_nectar_wide.jpg" alt="Honey bee" class="img-author-img" style="width:95%;">
+  <span class="img-author-overlay" style="font-size: 0.6rem;top: 15%; right: 5%;">John Severns<br>Public domain</span>
+</div>
+
+
+
+
+- [Supporting]{.underline}: Photosynthesis, soil formation, water cycle, ...
+
+<div class="img-author-container" style="width:75%; min-width:120px;margin-left: auto;">
+  <img src="../2026-08-25-slides_citizen_sciences/images/Grib_skov_wide.png" alt="Leaves on the ground, in a forest" class="img-author-img" style="width:75%%;">
+    <span class="img-author-overlay" style="font-size: 0.6rem;top: 15%; right: 5%;">Malene Thyssen<br>Public domain</span>
+  <!-- <span class="img-author-overlay" style="font-size:.4rem">Malene Thyssen<br>Public domain</span> -->
+</div>
+
+
+
+
+:::
+
+::: {.column width="49%"}
+
+<div class="img-author-container" style="width:60%; min-width:120px;margin-right: auto;">
+  <img src="../2026-08-25-slides_citizen_sciences/images/a651d2e4e24c278ec1ac96d7e567f712cd67659b.jpeg" alt="Leaves on the ground, in a forest" class="img-author-img" style="width:60%;">
+    <span class="img-author-overlay" style="font-size: 0.6rem;top: 15%; right: 5%;"> Lynette Schimming − EOL <br>CC-BY-NC</span>
+</div>
+
+
+
+
+- [Regulating]{.underline}: Pollination, Climate, ...
+
+<div class="img-author-container" style="width:19%; min-width:120px;margin-right: auto;">
+  <img src="../2026-08-25-slides_citizen_sciences/images/Gmelina_leaves_forest_floor.jpeg" alt="Leaves on the ground, in a forest" class="img-author-img" style="width:19%;">
+  <span class="img-author-overlay" style="font-size: 0.6rem;top: 15%; right: 5%;">fuerst.ernst<br>CC-BY-SA</span>
+</div>
+
+
+- [Cultural]{.underline}:  Places for recreation, wonder, ...
+
+:::
+
+
+::::
+
+:::
+
+::::
+
+<!------------------------------------------------------------------------ -->
+
+
+<!------------------------------------------------------------------------ --> 
+# {.section-background}
+
+<div style="display: flex; justify-content: space-between; font-size: 5rem; align-items: center; width: 100%; padding: 0 2rem;">Pl@ntNet insight<br><br><br><br><img src="../2026-08-25-slides_citizen_sciences/images/plantnet_icone_square_white.svg" alt="Tree with roots" width="25%"></div>
+
+<!------------------------------------------------------------------------ -->
+
+
+
+
+<!------------------------------------------------------------------------- -->
+### Pl@ntNet: ML for citizen science
+<hr>
+
+
+::::{.columns}
+
+::: {.column width="50%"}
+
+<div style="text-align: center;">
+
+
+![](../2024-09-25_slides_sierra/images/plantnet-logo-title.26755cd.svg){width=40%}
+
+</div>
+:::
+::: {.column width="10%"}
+:::
+::: {.column width="40%"}
+
+
+A machine learning-driven **citizen science** platform for mobile plant identification
+
+
+:::
+
+::::
+
+:::: {.columns style='display: flex !important'}
+
+::: {.column width="55%"}
+
+<div style="text-align: center;">
+
+<img src="../2024-09-25_slides_sierra/images/plantnet_app.jpg" width="55%" align="middle" style="border-radius:5%">
+
+- **Birth**: Montpellier,  2009
+- **Website**: [https://plantnet.org/](https://plantnet.org/)
+- **[Note]{.underline}**: no mushroom identification!
+</div>
+:::
+
+
+::: {.column width="30%"}
+![](../2024-09-25_slides_sierra/images/plantnet_image_ambiguity_js.svg){width=60%}
+:::
+
+
+::: {.column width="15%"}
+
+
+::: {layout-nrow=3  .v-center-container}
+
+<br>
+<br>
+<br>
+<br>
+
+<img src="../2025-04-03-IAUM/images/AppStore_FR-1.png" width="100%" align="middle">
+<img src="../2025-04-03-IAUM/images/Google_FR-1.png" width="100%" align="middle">
+<img src="../2025-04-03-IAUM/images/identifyFR.png" width="100%" align="middle">
+
+:::
+
+:::
+
+::::
+<!------------------------------------------------------------------------ -->
+
+
+
+<!-------------------------------------------------------------------------- -->
+
+### {{< iconify fluent:people-community-20-filled >}} Pl@ntNet & Cooperative Learning
+
+::: {.r-stack}
+![](../2024-09-25_slides_sierra/images/plantnet_schema_global_js_0.svg){.fragment width=100% fragment-index=2}
+
+![](../2024-09-25_slides_sierra/images/plantnet_schema_global_js_1.svg){.fragment width=100% fragment-index=3}
+
+![](../2024-09-25_slides_sierra/images/plantnet_schema_global_js_2.svg){.fragment width=100% fragment-index=4}
+
+![](../2024-09-25_slides_sierra/images/plantnet_schema_global_js_3.svg){.fragment width=100% fragment-index=5}
+
+![](../2024-09-25_slides_sierra/images/plantnet_schema_global_js_4.svg){.fragment width=100% fragment-index=6}
+<!-- SVG fonts embedding trick -->
+<!-- https://lvngd.com/blog/how-embed-google-font-svg/ -->
+<!-- https://amio.github.io/embedded-google-fonts/ -->
+:::
+<!------------------------------------------------------------------------ -->
+
+
+<!------------------------------------------------------------------------ -->
+<!-- ### {{< iconify vaadin:hourglass-start >}} Chronology of Pl@ntNet {.center }
+<hr>
+
+<center>
+<img src="../2026-08-25-slides_citizen_sciences/images/PlantNet-overview-August-2026_en.svg" width="70%" >
+</center>
+
+. . .
+
+<center>
+
+**Note:** I am mostly innocent, I started working with the Pl@ntNet team in 2020
+
+</center> -->
+<!------------------------------------------------------------------------ -->
+
+
+<!------------------------------------------------------------------------ -->
+<!-- ### {{< iconify hugeicons:chatting-01 >}} Pl@ntNet: Importance & usage
+<hr>
+
+<div style="text-align: center;">
+
+<img src="../2026-08-25-slides_citizen_sciences/images/biomass.svg" width="20%" align="middle" >
+
+
+
+
+<br>
+
+<img src="../2024-09-25_slides_sierra/images/plantnet_usage_rasterized.svg" width="95%" align="middle" >
+
+</div> -->
+<!------------------------------------------------------------------------ -->
+
+
+<!------------------------------------------------------------------------ -->
+### {{< iconify eos-icons:science >}} Scientific challenges
+<hr>
+
+:::: {.columns style='display: flex !important; gap: 2rem;'}
+
+::: {.column width="10%" }
+:::
+
+::: {.column width="40%"}
+
+<div style="padding: 0.5rem;">
+
+**A multidisciplinary collaboration:**
+
+<div style="margin-left: 1em;">
+
+- Stat / ML researchers
+- Ecologists
+- Engineers
+- Citizen contributors
+
+</div>
+
+</div>
+
+:::
+
+::: {.column width="10%" }
+:::
+
+::: {.column width="55%" }
+
+<div style="padding: 0.5rem;">
+
+
+**Addressing open challenges:**
+
+<div style="margin-left: 1em;">
+
+- Theoretical foundations
+- Methodological advances
+- Large-scale computational needs
+- Cross-disciplinary integration
+</div>
+
+</div>
+
+
+:::
+
+::::
+
+. . .
+
+<center>
+![](../2026-08-25-slides_citizen_sciences/images/liftarn_Uncle_Sam_pointing.svg){width=23%}
+
+**[We need you]{.underline}**: come and help us improve it, one way or another!
+
+</center>
+<!------------------------------------------------------------------------ -->
+
+
+<!-- ---------------------------------------------------------------------- -->
+### {{< iconify streamline-ultimate:workflow-teamwork-user-high-five-bold >}} The current Pl@ntNet Team
+```{=html}
+
+<div class="img-author-group-centered img-4-per-row">
+
+```
+
+```{python}
+#| echo: false
+#| output: asis
+
+import json
+import os
+import requests
+from bs4 import BeautifulSoup
+
+CACHE_PATH = "../2026-08-25-slides_citizen_sciences/team_cache.json"
+URL = "https://plantnet.org/team/"
+HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; quarto-slide-builder/1.0)"}
+
+
+def scrape_team():
+    resp = requests.get(URL, headers=HEADERS, timeout=10)
+    resp.raise_for_status()
+    soup = BeautifulSoup(resp.text, "html.parser")
+
+    team = []
+    for img in soup.select(".entry-content div[id] > img"):
+        div = img.parent
+        p = div.find("p")
+        if not p:
+            continue
+
+        name_tag = p.find("strong")
+        name = name_tag.get_text(strip=True) if name_tag else ""
+
+        role = ""
+        if name_tag:
+            role = next(
+                (
+                    node.strip()
+                    for node in name_tag.next_siblings
+                    if isinstance(node, str) and node.strip()
+                ),
+                "",
+            )
+
+        team.append({
+            "id": div.get("id", ""),
+            "name": name,
+            "role": role,
+            "img": img["src"],
+            "links": [
+                {"label": a.get_text(strip=True), "href": a["href"]}
+                for a in p.find_all("a")
+            ],
+        })
+
+    if not team:
+        raise ValueError("No team members parsed.")
+    return team
+
+
+try:
+    team = scrape_team()
+    with open(CACHE_PATH, "w", encoding="utf-8") as f:
+        json.dump(team, f, ensure_ascii=False)
+except Exception as e:
+    print(f"<!-- Live fetch failed: {e} -->")
+    try:
+        with open(CACHE_PATH, encoding="utf-8") as f:
+            team = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        team = []
+
+
+print("""
+<style>
+
+.team-slide-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;      /* center rows vertically */
+  gap: 4px 8px;
+  font-size: 32%;
+  margin: 0 auto;
+  max-width: 1200px;
+  max-height: 100%;
+}
+
+.team-member img {
+  width: 67px;                 /* ~10% up from 65px */
+  height: 67px;
+  border-radius: 100px;
+  object-fit: cover;
+  margin-bottom: 6px;          /* space between photo and name */
+}
+
+.team-slide-container {
+  font-size: 35%;              /* ~10% up from 32% */
+}
+
+.team-member {
+  width: 150px;                /* ~10% up from 145px */
+}
+
+</style>
+<div class="team-slide-container">
+""")
+
+for m in team:
+    links = " | ".join(
+        f'<a href="{x["href"]}">{x["label"]}</a>'
+        for x in m["links"]
+    )
+    print(
+        f'<div class="team-member" id="{m["id"]}">'
+        f'<img src="{m["img"]}" style="border-radius:100px;object-fit:cover;">'
+        f'<p style="text-align:center;">'
+        f'<strong>{m["name"]}</strong><br>'
+        f'{m["role"]}<br>{links}</p>'
+        f'</div>'
+    )
+
+print("</div>")
+```
+
+
+<!------------------------------------------------------------------------ -->
+
+
+
+<!------------------------------------------------------------------------ -->
+### {{<iconify bxs:user-detail>}} Some personal contributions
+<hr>
+
+<br>
+
+:::: {.columns }
+
+::: {.column width="68%"}
+
+- **Pl@ntNet-300K** [@Garcin_Joly_Bonnet_Affouard_Lombardo_Chouet_Servajean_Lorieul_Salmon2021]: **Creation** and **release** of a large-scale dataset sharing the same property (Long Tail!) as Pl@ntNet; available for the community to improve learning systems
+
+:::
+
+::: {.column width="29%"}
+
+<center>
+<img src="../2026-08-25-slides_citizen_sciences/images/sample_genus_all.svg" width="62%" align="middle">
+</center>
+<br>
+:::
+
+::::
+
+
+::: fragment
+
+:::: {.columns }
+
+::: {.column width="68%"}
+
+- **Prediction uncertainty quantification** <br> with long tail data [@Ding_Fermanian_Salmon25]: providing prediction sets with statistical guarantees with Conformal Prediction
+
+:::
+
+::: {.column width="29%"}
+<center>
+<img src="../2026-08-25-slides_citizen_sciences/images/set_prediction.png" width="53%" align="middle">
+</center>
+<br>
+:::
+
+::::
+
+:::
+
+
+::: fragment
+
+:::: {.columns }
+
+::: {.column width="68%"}
+
+- **Learning & crowd-sourced data** [@Lefort_Charlier_Joly_Salmon22;@Lefort_etal24]: How to leverage multiple labels per image to improve the model? Need to **assert quality**: the workers, the images/labels, the model, etc.
+
+:::
+
+::: {.column width="29%"}
+<center>
+<img src="../2024-09-25_slides_sierra/images/fullpipeline_small.svg" width="78%" align="middle">
+</center>
+<br>
+:::
+
+::::
+
+:::
+<!------------------------------------------------------------------------ -->
+
+
+<!------------------------------------------------------------------------ -->
+# {.section-background}
+
+
+
+<div style="display: flex; justify-content: space-between; font-size: 4rem; align-items: center; width: 100%; padding: 0 2rem;">Pl@ntNet,<br>challenging standard ML assumptions <img src="../2026-08-25-slides_citizen_sciences/images/roots_icon.svg" alt="Tree with roots" width="25%"></div> 
+<!------------------------------------------------------------------------ -->
+
+
+<!------------------------------------------------------------------------ -->
+<!-- ### {{<iconify mdi:puzzle-outline>}} Pl@ntNet classification challenges
+<hr>
+
+
+<br><br>
+<center>
+Multi-class supervised learning pushed to the limit:
+</center>
+<br><br>
+
+::: {.challenges-grid}
+
+::: {.challenge-card}
+
+<div class="challenge-icon">{{<iconify tabler:stack-2>}}</div>
+
+#### Massive scale
+
+Millions of images across thousands of species (classes)
+
+:::
+
+::: {.challenge-card}
+
+<div class="challenge-icon">{{<iconify tabler:binary-tree>}}</div>
+
+
+#### Structured labels
+
+A hierarchical taxonomy, with visually similar species prone to confusion
+
+:::
+
+::: {.challenge-card}
+
+<div class="challenge-icon">{{<iconify mdi:scale-balance>}}</div>
+
+#### Biased data
+
+A citizen-science dataset, unevenly sampled across species and regions
+
+:::
+
+::: -->
+<!------------------------------------------------------------------------ -->
+
+
+
+
+<!------------------------------------------------------------------------ -->
+### Pl@ntNet : a digital commons project
+
+```{python}
+
+import os
+import sys
+import argparse
+import requests
+from dotenv import load_dotenv
+
+
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (X11; Linux x86_64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/124.0.0.0 Safari/537.36"
+    ),
+    "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "en-US,en;q=0.9",
+}
+
+load_dotenv("../2026-08-25-slides_citizen_sciences/.env")  # reads .env from the current working directory into os.environ
+
+def is_notebook():
+    try:
+        from IPython import get_ipython
+        return get_ipython() is not None
+    except Exception:
+        return False
+
+def get_url():
+    # In notebook environments, skip argparse entirely
+    if is_notebook():
+        url = os.environ.get("STATS_SOURCE_URL", "")
+        url = url.strip().strip('"').strip("'")
+        return url
+
+
+    # Normal CLI execution
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dotenv", action="store_true", help="Load .env before reading env var")
+    parser.add_argument("--url", help="Override: pass the URL directly on the command line")
+    args = parser.parse_args()
+
+    if args.dotenv:
+        try:
+            from dotenv import load_dotenv
+            load_dotenv()
+            print("[info] Loaded .env")
+        except ImportError:
+            print("[warn] python-dotenv not installed, skipping (`pip install python-dotenv`)")
+
+    url = args.url or os.environ.get("STATS_SOURCE_URL", "")
+    url = url.strip().strip('"').strip("'")
+    return url
+
+
+url = get_url()
+
+if not url:
+    print("[error] No URL found. Set STATS_SOURCE_URL env var, or use --url for a one-off test.")
+    sys.exit(1)
+
+try:
+    resp = requests.get(url, headers=HEADERS, timeout=10)
+    resp.raise_for_status()
+    data = resp.json()
+except Exception:
+    raise RuntimeError("Failed to fetch stats — check STATS_SOURCE_URL is set correctly")
+
+def fmt(n):
+    return f"{n:,}".replace(",", " ") if isinstance(n, int) else n
+
+def display_float(n):
+    return f"{int(n):,}" if isinstance(n, (int, float)) else n
+
+species = fmt(data.get("species", "N/A"))
+illustrated = fmt(data.get("illustrated_species", "N/A"))
+users = fmt(data.get("users", "N/A"))
+queries = fmt(data.get("queries", "N/A"))
+observations = fmt(data.get("observations", "N/A"))
+storage = display_float(data.get("storage", "N/A"))
+
+```
+
+<hr>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nouislider@15.7.1/dist/nouislider.min.css">
+<script src="https://cdn.jsdelivr.net/npm/nouislider@15.7.1/dist/nouislider.min.js"></script>
+
+
+<br>
+
+<div class="stats-layout">
+
+::: {.stat-card .stat-users}
+
+<div class="stat-value">
+
+**`{python} users`**
+
+</div>
+
+<div class="stat-label">
+
+Users with accounts
+
+</div>
+
+<div class="stat-detail">
+
+3X more users without accounts
+
+</div>
+
+
+:::
+
+::: {.stat-card .stat-species}
+
+<div class="stat-value">
+
+**`{python} illustrated`**
+
+</div>
+
+<div class="stat-label">
+
+(WCVP) Species with photos
+
+</div>
+
+<div class="stat-detail">
+
+out of `{python} species`
+
+</div>
+
+:::
+
+::: {.stat-card .stat-queries}
+
+<div class="stat-value">
+
+**`{python} queries`**
+
+</div>
+
+<div class="stat-label">
+
+Queries
+
+</div>
+
+<div class="stat-detail">
+
+unlabeled images : without species
+
+</div>
+
+:::
+
+::: {.stat-card .stat-observations}
+
+<div class="stat-value">
+
+**`{python} observations`**
+
+</div>
+
+<div class="stat-label">
+
+Observations
+
+</div>
+
+<div class="stat-detail">
+
+labeled images: with species
+
+</div>
+
+:::
+
+::: {.stat-card .stat-tree}
+
+
+
+<div style="position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+<img src="../2026-08-25-slides_citizen_sciences/images/Diversity_of_plants_(Streptophyta)_version_2.png" alt="Diversity of plants" style="width: 100%; height: auto; max-height: 100%; object-fit: contain;">
+<span class="img-author-overlay" style="font-size: 0.6rem; top: 90%; left: 50%; transform: translateX(-50%); text-align: center; padding: 6px 20px; display: inline-block; min-width: 100px;"> Rkitko <br> (Wikimedia Commons)</span>
+</div>
+
+:::
+
+::: {.stat-card .stat-storage}
+
+<div class="stat-value">
+
+**`{python} storage`** TB
+
+</div>
+
+<div class="stat-label">
+
+Storage
+
+</div>
+
+:::
+
+</div>
+
+<div class="stats-source">
+
+[Source]{.underline}: <a href="https://identify.plantnet.org/en/stats">Pl@ntNet stats</a>
+
+WCVP: *World Checklist of Vascular Plants* database.
+</div>
+<!-- ---------------------------------------------------------------------- -->
+
+
+
+<!-------------------------------------------------------------------------- -->
+<!-- ### Structured labels: the tree of life
+
+<br>
+<br>
+
+<center>
+::: {.r-stack}
+
+![](../2026-08-25-slides_citizen_sciences/images/roots_v4_2.svg){.fragment fragment-index=1 width="1400"}
+
+![](../2026-08-25-slides_citizen_sciences/images/roots_v4_1.svg){.fragment fragment-index=2 width="1400"}
+
+![](../2026-08-25-slides_citizen_sciences/images/roots_v4.svg){.fragment fragment-index=3 width="1400"}
+
+:::
+
+</center> -->
+
+<!-------------------------------------------------------------------------- -->
+
+
+
+<!------------------------------------------------------------------------ -->
+<!-- ### {{<iconify roentgen:tree-with-leaf>}} Plants trivia
+<hr>
+<br>
+
+```{=html}
+<div style="display: flex; gap: 2vw; max-width: 98%; margin: 0 auto; align-items: flex-start; justify-content: center;">
+
+    <div style="height:75%; text-align: center; position: relative;">
+        <img src="../2026-08-25-slides_citizen_sciences/images/biomass.svg" alt="Biomass on earth" style="width: 100%; height: auto; max-height: 450px; object-fit: contain;">
+```
+
+
+
+
+```{=html}
+    </div>
+
+    <div style="height:75%; text-align: center; position: relative;">
+        <img src="../2026-08-25-slides_citizen_sciences/images/Diversity_of_plants_(Streptophyta)_version_2.png" alt="Diversity of plants" style="width: 100%; height: auto; max-height: 450px; object-fit: contain;">
+        <span class="img-author-overlay" style="top: 15px;
+    right: 15px;">@ Rkitko (Wikimedia Commons)</span>
+        <div style="font-size: 0.75em; margin-top: 5px;">Diversity: 400K+ species</div>
+    </div>
+
+    <div style="height:75%; text-align: center; position: relative;">
+        <img src="../2026-08-25-slides_citizen_sciences/images/03. Angiosperm Tree of Life_RBG_Kew_36_ppi.jpg.webp" alt="Angiosperm Tree of Life" style="width: 100%; height: auto; max-height: 450px; object-fit: contain;">
+        <span class="img-author-overlay">RBG Kew<br>CC-BY-SA</span>
+        <div style="font-size: 0.75em; margin-top: 5px;">Angiosperm Tree of Life</div>
+    </div>
+</div>
+```
+<br>
+
+. . .
+
+<center>
+**[Consequences]{.underline}**: for supervised learning, the classes are **many** and **hierarchically structured**
+</center> -->
+<!------------------------------------------------------------------------ -->
+
+
+<!------------------------------------------------------------------------ -->
+### Intra-class variability
+
+
+```{=html}
+<div class="img-author-group-centered" style="gap:0.7em; align-items:stretch;">
+  <div class="img-author-container" style="width:19%; min-width:120px;">
+      <img src="../2026-08-25-slides_citizen_sciences/images/66c06ee4e4fd35c5a58b4d0b97dffcb2053a41d3.jpg" alt="Guizotia abyssinica (L.f.) Cass." class="img-author-img" style="width:100%;">
+      <span class="img-author-overlay">Benoît Janichon<br>CC-BY-SA</span>
+      <span class="img-author-caption"><span style="font-style:italic">Guizotia abyssinica</span> (L.f.) Cass.</span>
+  </div>
+  <div class="img-author-container" style="width:19%; min-width:120px;">
+      <img src="../2026-08-25-slides_citizen_sciences/images/858de40efb7c3c934e320429634aaef273c16878.jpg" alt="Diascia rigescens E.Mey. ex Benth." class="img-author-img" style="width:100%;">
+      <span class="img-author-overlay">Patrice SIROT<br>CC-BY-SA</span>
+      <span class="img-author-caption"><span style="font-style:italic">Diascia rigescens</span> E.Mey. ex Benth.</span>
+  </div>
+  <div class="img-author-container" style="width:19%; min-width:120px;">
+      <img src="../2026-08-25-slides_citizen_sciences/images/6ad45f4e4d2454728e6e41847dc8267227fc9b0d.jpg" alt="Lapageria rosea Ruiz & Pav." class="img-author-img" style="width:100%;">
+      <span class="img-author-overlay">Borquez Vicent<br>CC-BY-SA</span>
+      <span class="img-author-caption"><span style="font-style:italic">Lapageria rosea</span> Ruiz & Pav.</span>
+  </div>
+  <div class="img-author-container" style="width:19%; min-width:120px;">
+      <img src="../2026-08-25-slides_citizen_sciences/images/5b4cd720ce747c8a53e09e0caa2dc43f12b62610.jpg" alt="Casuarina cunninghamiana Miq. LC" class="img-author-img" style="width:100%;">
+      <span class="img-author-overlay">Наталья<br>CC-BY-SA</span>
+      <span class="img-author-caption"><span style="font-style:italic">Casuarina cunninghamiana</span> Miq. LC</span>
+  </div>
+  <div class="img-author-container" style="width:19%; min-width:120px;">
+      <img src="../2024-09-25_slides_sierra/images/6_b.jpg" alt="Guizotia abyssinica (L.f.) Cass." class="img-author-img" style="width:100%;">
+      <span class="img-author-overlay">Annette Bejany<br>CC-BY-SA</span>
+      <span class="img-author-caption"><span style="font-style:italic">Guizotia abyssinica</span> (L.f.) Cass.</span>
+  </div>
+  <div class="img-author-container" style="width:19%; min-width:120px;">
+      <img src="../2026-08-25-slides_citizen_sciences/images/0231e8d9cb679d11e814a1f8c4227bd6cf7d2fe6.jpg" alt="Diascia rigescens E.Mey. ex Benth." class="img-author-img" style="width:100%;">
+      <span class="img-author-overlay">A Lee<br>CC-BY-SA</span>
+      <span class="img-author-caption"><span style="font-style:italic">Diascia rigescens</span> E.Mey. ex Benth.</span>
+  </div>
+    <div class="img-author-container" style="width:19%; min-width:120px;">
+        <img src="../2026-08-25-slides_citizen_sciences/images/ba4b0161aa17c364744ec58b69a9f77f26a4d8ce.jpg" alt="Lapageria rosea Ruiz & Pav.
+" class="img-author-img" style="width:100%;">
+    <span class="img-author-overlay">Daniel Barthelemy<br>CC-BY-SA</span>
+    <span class="img-author-caption"><span style="font-style:italic">Lapageria rosea</span> Ruiz & Pav.</span>
+    </div>
+    <div class="img-author-container" style="width:19%; min-width:120px;">
+        <img src="../2026-08-25-slides_citizen_sciences/images/fa8e288f400456e08994113b3217a4cd2e1238df.jpg" alt="Casuarina cunninghamiana Miq. LC" class="img-author-img" style="width:100%;">
+    <span class="img-author-overlay">Campos Ignacio<br>CC-BY-SA</span>
+    <span class="img-author-caption"><span style="font-style:italic">Casuarina cunninghamiana</span> Miq. LC</span>
+    </div>
+</div>
+```
+
+
+<center>
+**Based on pictures only, plant species are challenging to discriminate!**
+</center>
+<!-------------------------------------------------------------------------- -->
+
+
+### Inter-class ambiguity
+
+
+```{=html}
+<div class="img-author-group-centered" style="gap:0.7em; align-items:stretch;">
+  <div class="img-author-container" style="width:19%; min-width:120px;">
+    <img src="../2026-08-25-slides_citizen_sciences/images/12d7b180752393e86822c1fff68df8f8a19189fe.jpg" alt="Cirsium rivulare (Jacq.) All." class="img-author-img" style="width:100%;">
+    <span class="img-author-overlay">stefano mazzotti<br>CC-BY-SA</span>
+    <span class="img-author-caption"><span style="font-style:italic">Cirsium rivulare</span> (Jacq.) All.</span>
+  </div>
+  <div class="img-author-container" style="width:19%; min-width:120px;">
+    <img src="../2026-08-25-slides_citizen_sciences/images/565322614481c3092ce52239a62725f1992be393.jpg" alt="Chaerophyllum aromaticum L." class="img-author-img" style="width:100%;">
+    <span class="img-author-overlay">buqa Jarmil<br>CC-BY-SA</span>
+    <span class="img-author-caption"><span style="font-style:italic">Chaerophyllum aromaticum</span> L.</span>
+  </div>
+  <div class="img-author-container" style="width:19%; min-width:120px;">
+    <img src="../2026-08-25-slides_citizen_sciences/images/3f82867ba9d74fe1fd3af3093158634a666dd790.jpg" alt="Adenostyles leucophylla Rchb." class="img-author-img" style="width:100%;">
+    <span class="img-author-overlay">Walter Reider<br>CC-BY-SA</span>
+    <span class="img-author-caption"><span style="font-style:italic">Adenostyles leucophylla</span> Rchb.</span>
+  </div>
+  <div class="img-author-container" style="width:19%; min-width:120px;">
+    <img src="../2026-08-25-slides_citizen_sciences/images/7ebd92cd30be0d3476c79908347e4020ce359c61.jpg" alt="Petrosedum montanum (Songeon & E.P.Perrier) Grulich" class="img-author-img" style="width:100%;">
+    <span class="img-author-overlay">furs<br>CC-BY-SA</span>
+    <span class="img-author-caption"><span style="font-style:italic">Petrosedum montanum</span> (Songeon & E.P.Perrier) Grulich</span>
+  </div>
+  <div class="img-author-container" style="width:19%; min-width:120px;">
+    <img src="../2026-08-25-slides_citizen_sciences/images/47fad454bb29c34687cf1ab3ee6b456201ea0725.jpg" alt="Cirsium tuberosum (L.) All." class="img-author-img" style="width:100%;">
+    <span class="img-author-overlay">Rene Weck<br>CC-BY-SA</span>
+    <span class="img-author-caption"><span style="font-style:italic">Cirsium tuberosum</span> (L.) All.</span>
+  </div>
+  <div class="img-author-container" style="width:19%; min-width:120px;">
+    <img src="../2026-08-25-slides_citizen_sciences/images/ffc5f1b5aab703ea359922c92273ef86791f1662.jpg" alt="Chaerophyllum temulum L." class="img-author-img" style="width:100%;">
+    <span class="img-author-overlay">Jcm Arthur<br>CC-BY-SA</span>
+    <span class="img-author-caption"><span style="font-style:italic">Chaerophyllum temulum</span> L.</span>
+  </div>
+  <div class="img-author-container" style="width:19%; min-width:120px;">
+    <img src="../2026-08-25-slides_citizen_sciences/images/92e4cbe38e831d11526946389c2342db4499d436.jpg" alt="Adenostyles alpina (L.) Bluff & Fingerh." class="img-author-img" style="width:100%;">
+    <span class="img-author-overlay">pierre Lamy<br>CC-BY-SA</span>
+    <span class="img-author-caption"><span style="font-style:italic">Adenostyles alpina</span> (L.) Bluff & Fingerh.</span>
+  </div>
+  <div class="img-author-container" style="width:19%; min-width:120px;">
+    <img src="../2026-08-25-slides_citizen_sciences/images/dc051dace6de6cbdfe5202a4b900290525bfee3e.jpg" alt="Petrosedum rupestre (L.) P.V.Heath" class="img-author-img" style="width:100%;">
+    <span class="img-author-overlay">Wolfi 41<br>CC-BY-SA</span>
+    <span class="img-author-caption"><span style="font-style:italic">Petrosedum rupestre</span> (L.) P.V.Heath</span>
+  </div>
+</div>
+```
+
+<center>
+**Based on pictures only, plant species are challenging to discriminate!**
+</center>
+<!-------------------------------------------------------------------------- -->
+
+
+# {.section-background}
+
+<div style="display: flex; justify-content: space-between; font-size: 4rem; align-items: center; width: 100%; padding: 0 2rem;"> Bias in Citizen Science Data<br><br><br><br><br><br><img src="../2026-08-25-slides_citizen_sciences/images/biais.svg" alt="Tree with roots" width="25%"></div>
+
+
+<!-------------------------------------------------------------------------- -->
+### {{<iconify gis:globe-earth-alt>}} Geographic bias (Pl@ntNet observations)
+
+<hr>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nouislider@15.7.1/dist/nouislider.min.css">
+<script src="https://cdn.jsdelivr.net/npm/nouislider@15.7.1/dist/nouislider.min.js"></script>
+<div style="text-align:center; max-width 980px; margin:0 auto;">
+<div style="margin-bottom:10px; display:flex; justify-content:center; gap:6px;">
+<input type="text" id="citySearch" placeholder="Search a city (e.g. Lyon)" style="padding:6px 10px; width:280px; border:1px solid #ccc; border-radius:4px; font-size:14px;">
+<button id="citySearchBtn" style="padding:6px 14px; border:none; background:#4C7BE1; color:#fff; border-radius:4px; font-size:14px; cursor:pointer;">Go</button>
+<button id="resetViewBtn" title="Reset view" style="padding:6px 12px; border:1px solid #4C7BE1; background:#fff; color:#4C7BE1; border-radius:4px; font-size:14px; cursor:pointer;">⟲ Reset</button>
+</div>
+<div id="gbifMap" style="width:100%; height:504px;"></div>
+<div style="padding:8px 30px 14px; background:#f2f2f2; border-radius:0 0 6px 6px;">
+<div id="yearSlider"></div>
+</div>
+<div id="citySearchStatus" style="font-size:12px; color:#999; margin-top:4px; min-height:14px;"></div>
+</div>
+<style>
+#yearSlider {
+  --slider-scale: 1;
+  height: calc(5px * var(--slider-scale));
+  margin: calc(20px * var(--slider-scale)) calc(14px * var(--slider-scale));
+  background: #e2e2e2;
+  border: none;
+  border-radius: 3px;
+  box-shadow: none;
+}
+#yearSlider .noUi-connect {
+  background: #4C7BE1;
+}
+#yearSlider .noUi-handle {
+  box-sizing: border-box;
+  width: calc(24px * var(--slider-scale));
+  height: calc(24px * var(--slider-scale));
+  border-radius: 50%;
+  background: #4C7BE1;
+  border: calc(2.5px * var(--slider-scale)) solid #fff;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.35);
+  top: calc(-10px * var(--slider-scale));
+  right: calc(-12px * var(--slider-scale));
+  cursor: grab;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+#yearSlider .noUi-handle:hover {
+  transform: scale(1.1);
+  box-shadow: 0 3px 7px rgba(0,0,0,0.45);
+}
+#yearSlider .noUi-handle:active {
+  cursor: grabbing;
+  transform: scale(1.15);
+}
+#yearSlider .noUi-handle::before {
+  content: "";
+  box-sizing: border-box;
+  display: block;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(7px * var(--slider-scale));
+  height: calc(7px * var(--slider-scale));
+  background: #fff;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+#yearSlider .noUi-handle::after {
+  display: none;
+}
+#yearSlider .noUi-tooltip {
+  box-sizing: border-box;
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(21px * var(--slider-scale));
+  padding: 0 calc(9px * var(--slider-scale));
+  line-height: 1;
+  font-size: calc(10.5px * var(--slider-scale));
+  font-weight: 700;
+  background: #4C7BE1;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  top: calc(22px * var(--slider-scale));
+  white-space: nowrap;
+}
+#resetViewBtn:hover {
+  background: #4C7BE1;
+  color: #fff;
+}
+</style>
+<script>
+(function() {
+  const publishingOrg = 'da86174a-a605-43a4-a5e8-53d484152cd3';
+  const minYear = 2000;
+  const maxYear = 2026;
+
+  const DEFAULT_CENTER = [10, 15];
+  const DEFAULT_ZOOM = 2;
+
+  function gbifTileUrl(year) {
+    return `https://api.gbif.org/v2/map/occurrence/density/{z}/{x}/{y}@2x.png?style=classic-noborder.poly&bin=hex&hexPerTile=100&publishingOrg=${publishingOrg}&year=,${year}`;
+  }
+
+  // Latitude still clamped to standard Web Mercator limits (no undefined polar tiles).
+  // Longitude left unbounded so tiles can wrap horizontally and fill the container
+  // (removes the grey side gaps that appeared with a hard longitude limit).
+  const MERCATOR_LAT_LIMIT = 85.0511;
+  const southWest = L.latLng(-MERCATOR_LAT_LIMIT, -Infinity);
+  const northEast = L.latLng(MERCATOR_LAT_LIMIT, Infinity);
+  const mercatorBounds = L.latLngBounds(southWest, northEast);
+
+  const map = L.map('gbifMap', {
+    center: DEFAULT_CENTER,
+    zoom: DEFAULT_ZOOM,
+    minZoom: 2,
+    maxBounds: mercatorBounds,
+    maxBoundsViscosity: 1.0,
+    worldCopyJump: true
+  });
+
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles © Esri, Maxar, Earthstar Geographics'
+  }).addTo(map);
+
+  let occurrenceLayer = L.tileLayer(gbifTileUrl(maxYear), {
+    attribution: 'Occurrence data © GBIF'
+  }).addTo(map);
+
+  const sliderEl = document.getElementById('yearSlider');
+
+  noUiSlider.create(sliderEl, {
+    start: [maxYear],
+    connect: [true, false],
+    range: { min: minYear, max: maxYear },
+    step: 1,
+    tooltips: true,
+    format: {
+      to: v => Math.round(v),
+      from: v => Number(v)
+    }
+  });
+
+  sliderEl.noUiSlider.on('update', function(values) {
+    const year = values[0];
+    map.removeLayer(occurrenceLayer);
+    occurrenceLayer = L.tileLayer(gbifTileUrl(year)).addTo(map);
+  });
+
+  function fixMapSize() {
+    map.invalidateSize();
+  }
+
+  if (window.Reveal) {
+    Reveal.on('slidechanged', fixMapSize);
+    Reveal.on('ready', fixMapSize);
+  }
+  setTimeout(fixMapSize, 300);
+  setTimeout(fixMapSize, 1000);
+
+  const searchInput = document.getElementById('citySearch');
+  const searchBtn = document.getElementById('citySearchBtn');
+  const statusEl = document.getElementById('citySearchStatus');
+  const resetBtn = document.getElementById('resetViewBtn');
+  let searchMarker = null;
+
+  async function searchCity() {
+    const query = searchInput.value.trim();
+    if (!query) return;
+
+    statusEl.textContent = 'Searching...';
+    try {
+      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`;
+      const resp = await fetch(url, {
+        headers: { 'Accept': 'application/json' }
+      });
+      const results = await resp.json();
+
+      if (!results || results.length === 0) {
+        statusEl.textContent = `No location found for "${query}"`;
+        return;
+      }
+
+      const { lat, lon, display_name } = results[0];
+      map.setView([parseFloat(lat), parseFloat(lon)], 12);
+
+      if (searchMarker) map.removeLayer(searchMarker);
+      searchMarker = L.marker([parseFloat(lat), parseFloat(lon)]).addTo(map);
+
+      statusEl.textContent = display_name;
+    } catch (err) {
+      statusEl.textContent = 'Search failed — check your connection.';
+      console.error('Geocoding error:', err);
+    }
+  }
+
+  function resetView() {
+    map.setView(DEFAULT_CENTER, DEFAULT_ZOOM);
+    if (searchMarker) {
+      map.removeLayer(searchMarker);
+      searchMarker = null;
+    }
+    searchInput.value = '';
+    statusEl.textContent = '';
+  }
+
+  searchBtn.addEventListener('click', searchCity);
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') searchCity();
+  });
+  resetBtn.addEventListener('click', resetView);
+})();
+</script>
+<!-------------------------------------------------------------------------- -->
+
+
+### {{<iconify fluent:food-20-filled>}} Food bias
+<hr>
+
+<br>
+<center>
+Top-5 most observed plant species in Pl@ntNet (13/04/2024):
+</center>
+
+<br>
+
+
+```{=html}
+<div class="img-author-group-centered">
+      <div class="img-author-container" style="width:19%; min-width:120px;">
+        <div style="text-align:center; font-size:1.2em; color:#222; margin-bottom:6px; font-family: Nunito, Arial, sans-serif; font-weight:bold;">25134 obs.</div>
+        <div style="position:relative; width:100%;">
+            <img src="../2026-08-25-slides_citizen_sciences/images/Echium_vulgare_L_1012470528.svg" alt="Echium vulgare L." class="img-author-img">
+            <span class="img-author-overlay">Llandrich anna<br>CC-BY-SA</span>
+        </div>
+        <span class="img-author-caption"><span style="font-style:italic">Echium vulgare</span> L.</span>
+    </div>
+      <div class="img-author-container" style="width:19%; min-width:120px;">
+        <div style="text-align:center; font-size:1.2em; color:#222; margin-bottom:6px; font-family: Nunito, Arial, sans-serif; font-weight:bold;">24720 obs.</div>
+        <div style="position:relative; width:100%;">
+            <img src="../2026-08-25-slides_citizen_sciences/images/Ranunculus_ficaria_L_1012578129.svg" alt="Ranunculus ficaria L." class="img-author-img">
+            <span class="img-author-overlay">JYCO<br>CC-BY-SA</span>
+        </div>
+        <span class="img-author-caption"><span style="font-style:italic">Ranunculus ficaria</span> L.</span>
+    </div>
+      <div class="img-author-container" style="width:19%; min-width:120px;">
+        <div style="text-align:center; font-size:1.2em; color:#222; margin-bottom:6px; font-family: Nunito, Arial, sans-serif; font-weight:bold;">24103 obs.</div>
+        <div style="position:relative; width:100%;">
+            <img src="../2026-08-25-slides_citizen_sciences/images/Prunus_spinosa_L_1023984740.svg" alt="Prunus spinosa L." class="img-author-img">
+            <span class="img-author-overlay">fuerst.ernst<br>CC-BY-SA</span>
+        </div>
+        <span class="img-author-caption"><span style="font-style:italic">Prunus spinosa</span> L.</span>
+    </div>
+      <div class="img-author-container" style="width:19%; min-width:120px;">
+        <div style="text-align:center; font-size:1.2em; color:#222; margin-bottom:6px; font-family: Nunito, Arial, sans-serif; font-weight:bold;">23288 obs.</div>
+        <div style="position:relative; width:100%;">
+            <img src="../2026-08-25-slides_citizen_sciences/images/Zea_mays_L_1020124455.svg" alt="Zea mays L." class="img-author-img">
+            <span class="img-author-overlay">Uta Groger<br>CC-BY-SA</span>
+        </div>
+        <span class="img-author-caption"><span style="font-style:italic">Zea mays</span> L.</span>
+    </div>
+      <div class="img-author-container" style="width:19%; min-width:120px;">
+        <div style="text-align:center; font-size:1.2em; color:#222; margin-bottom:6px; font-family: Nunito, Arial, sans-serif; font-weight:bold;">23075 obs.</div>
+        <div style="position:relative; width:100%;">
+            <img src="../2026-08-25-slides_citizen_sciences/images/Alliaria_petiolata_1013116480.svg" alt="Alliaria petiolata (M.Bieb.) Cavara &amp; Grande" class="img-author-img">
+            <span class="img-author-overlay">Pascal Ollagnier<br>CC-BY-SA</span>
+        </div>
+        <span class="img-author-caption"><span style="font-style:italic">Alliaria petiolata</span> (M.Bieb.) Cavara &amp; Grande</span>
+    </div>
+</div>
+```
+<!----------------------------------------------------------------------- -->
+
+
+<!----------------------------------------------------------------------- -->
+### {{<iconify ri:sparkling-2-line>}} Beauty bias
+<hr>
+
+
+```{=html}
+<div class="img-author-group-centered">
+      <div class="img-author-container" style="width:40%; min-width:120px;">
+        <div style="text-align:center; font-size:1.2em; color:#222; margin-bottom:6px; font-family: Nunito, Arial, sans-serif; font-weight:bold;">10753 obs.</div>
+        <div style="position:relative; width:100%;">
+            <img src="../2026-08-25-slides_citizen_sciences/images/68ea71ff35a4ebf2c67011fcb54eba3a7671ea5e.jpeg" alt="Centaurea jacea L." class="img-author-img" style="width:100%;">
+            <span class="img-author-overlay">Dieter Wagner<br>CC-BY-SA</span>
+        </div>
+        <span class="img-author-caption"><span style="font-style:italic">Centaurea jacea</span> L.</span>
+    </div>
+      <div class="img-author-container" style="width:40%; min-width:120px;">
+        <div style="text-align:center; font-size:1.2em; color:#222; margin-bottom:6px; font-family: Nunito, Arial, sans-serif; font-weight:bold;">6 obs.</div>
+        <div style="position:relative; width:100%;">
+            <img src="../2026-08-25-slides_citizen_sciences/images/4fe3e22073f23ba342555f2003fbb80221d47de3.jpeg" alt="Cenchrus agrimonioides Trin." class="img-author-img" style="width:100%;">
+            <span class="img-author-overlay">David Eickhoff − EOL<br>CC-BY-SA </span>
+        </div>
+        <span class="img-author-caption"><span style="font-style:italic">Cenchrus agrimonioides</span> Trin.</span>
+    </div>
+</div>
+```
+<!----------------------------------------------------------------------- -->
+
+
+<!-------------------------------------------------------------------------- -->
+### {{<iconify emojione-monotone:straight-ruler>}} Size bias
+<hr>
+
+
+```{=html}
+<div class="img-author-group-centered" style="gap:4em; align-items:stretch;">
+    <div class="img-author-container" style="width:30%; min-width:120px;">
+        <div style="text-align:center; font-size:1.2em; color:#222; margin-bottom:6px; font-family: Nunito, Arial, sans-serif; font-weight:bold;">8376 obs.</div>
+        <div style="position:relative; width:100%;">
+            <img src="../2026-08-25-slides_citizen_sciences/images/0daa10dc3118cfb826faedc4e87a2f4b034db1d1.jpeg" alt="Magnolia grandiflora L." class="img-author-img" style="width:100%;">
+            <span class="img-author-overlay">Patrick Cartier<br>CC-BY-SA</span>
+        </div>
+        <span class="img-author-caption"><span style="font-style:italic">Magnolia grandiflora</span> L.</span>
+    </div>
+    <div style="width:8%; min-width:60px; display:flex; align-items:center; justify-content:center; flex-direction:column;">
+        <img src="../2024-09-25_slides_sierra/images/rule.png" style="width:100%; max-width:80px; height:80%; object-fit:contain; display:block; margin:auto; align-self:center;">
+    </div>
+    <div class="img-author-container" style="width:30%; min-width:120px;">
+        <div style="text-align:center; font-size:1.2em; color:#222; margin-bottom:6px; font-family: Nunito, Arial, sans-serif; font-weight:bold;">413 obs.</div>
+        <div style="position:relative; width:100%;">
+            <img src="../2026-08-25-slides_citizen_sciences/images/942686a7353fb3a7f566b7369f48ec6ca56b4338.jpeg" alt="Moehringia trinervia (L.) Clairv." class="img-author-img" style="width:100%;">
+            <span class="img-author-overlay">Maximilien Perrin<br>CC-BY-SA</span>
+        </div>
+        <span class="img-author-caption"><span style="font-style:italic">Moehringia trinervia</span> (L.) Clairv.</span>
+    </div>
+</div>
+```
+<!-------------------------------------------------------------------------- -->
+
+
+<!-------------------------------------------------------------------------- -->
+### {{<iconify ri:filter-3-line>}} More biases ... shaping the dataset
+<hr>
+
+
+::: {.biases-grid}
+
+::: {.bias-card}
+
+{{<iconify ri:eye-line>}}
+
+#### Selection bias
+
+What gets photographed is not random.
+
+`Easy access`
+
+ `Visible species`
+
+ `Easy identification`
+
+:::
+
+::: {.bias-card}
+
+{{<iconify ri:calendar-line>}}
+
+#### Temporal bias
+
+What we see depends on **when** we look.
+
+`Season`
+
+ `Flowering`
+
+ `Plant appearance`
+
+:::
+
+::: {.bias-card}
+
+{{<iconify ri:focus-3-line>}}
+
+#### Subjective bias
+
+Observations can reflect observers own choices.
+
+`Personal preferences`
+
+`Rare species`
+
+ `Endangered species`
+
+:::
+
+:::
+
+<center>
+
+<big>...</big>
+
+<br>
+
+<span style="font-size: 2.2em;"> {{<iconify cuida:warning-outline>}}
+</span>  **<span style="font-size: 1.2em;"> more observations ≠ a more representative dataset</span>**
+<span style="font-size: 2.2em;"> {{<iconify cuida:warning-outline>}}
+</span>
+</center>
+
+<!-------------------------------------------------------------------------- -->
+<!-- ### Many more biases ...
+<hr>
+
+<br>
+
+- Selection bias
+    - Convenience sampling: **easily** vs. *hardly* accessible
+    - Preference for certain species: **visibility** / **ease of identification**
+    - Subjective bias: selection based on **personal judgment**, may not be random or representative
+     - Rare species: **rare** or **endangered** species may be under-represented
+
+- Temporal bias / seasonal variation: **seasonal changes** in plant characteristics
+- ... -->
+
+
+<!-------------------------------------------------------------------------- -->
+
+<!-------------------------------------------------------------------------- -->
+
+# {.section-background}
+
+<div style="display: flex; justify-content: space-between; font-size: 4rem; align-items: center; width: 100%; padding: 0 2rem;">The Pl@ntNet-300K dataset<br><br><br><br><img src="../2026-08-25-slides_citizen_sciences/images/1538174846_tree_root_simplified_white.svg" alt="Tree with roots" width="25%"></div>
+
+<!-------------------------------------------------------------------------- -->
+
+
+<!-------------------------------------------------------------------------- -->
+### Datafication & data sharing
+<hr>
+
+::: {.columns}
+
+::: {.column width="63%"}
+
+<br>
+
+**Popular [labeled]{.underline} datasets limitations:**
+
+<div style="margin-left: 1em;">
+
+- structure of labels too simplistic (CIFAR-10, CIFAR-100)
+- tasks too easy to discriminate / low labels confusion (MNIST)
+- too well-balanced, same number of images per class (Imagenet)
+- duplicate, low-quality, irrelevant images [@recht2019imagenet]
+
+</div>
+
+:::
+
+::: {.column width="37%"}
+
+<div style="position:relative; width:100%; height:350px;">
+
+::: {.fragment .fade-in-then-out}
+<img src="../2026-08-25-slides_citizen_sciences/images/image_n_hist6750_paper_False_novotes.svg" style="position:absolute; top:0; left:0; width:100%; height:auto;">
+:::
+
+::: {.fragment .fade-in-then-out}
+<img src="../2026-08-25-slides_citizen_sciences/images/image_n_hist8872_paper_False_novotes.svg" style="position:absolute; top:0; left:0; width:100%; height:auto;">
+:::
+
+::: {.fragment .fade-in-then-out}
+<img src="../2026-08-25-slides_citizen_sciences/images/image_n_hist7455_paper_False_novotes.svg" style="position:absolute; top:0; left:0; width:100%; height:auto;">
+:::
+
+::: {.fragment}
+<img src="../2026-08-25-slides_citizen_sciences/images/image_n_hist1353_paper_False_novotes.svg" style="position:absolute; top:0; left:0; width:100%; height:auto;">
+:::
+
+
+</div>
+
+:::
+
+:::
+
+. . .
+
+
+<br>
+
+**<span style="display: inline-block; transform: rotate(-180deg);">{{<iconify fa:mail-reply >}}</span> Pl@ntNet-300K:**  a curated, shareable subset of Pl@ntNet for **[frictionless reproducibility]{.underline}** [@donoho2024data]
+
+<div style="margin-left: 1em;">
+
+- **Advance plant identification research** with real-world biodiversity data
+- **Engage the ML community** with meaningful challenges beyond synthetic benchmarks
+</div>
+
+<!-- ***"The collective behavior induced by frictionless research exchange is the emergent superpower driving many events that are so striking today."*** [@donoho2024data] -->
+<!------------------------------------------------------------------------ -->
+
+
+<!-------------------------------------------------------------------------- -->
+### Construction of Pl@ntNet-300K
+
+<br>
+
+<br>
+
+::: {.columns}
+
+
+::: {.column width=70%}
+
+<br>
+
+**[Constraints]{.underline}**:
+
+
+<div style="margin-left: 1em;">
+
+- Extract images from **South-Western Europe** (SWE): most covered regions
+- Provide approx. 300 000 images
+- Shareable on Zenodo (size < **50Go**)
+- Need  **more than 4 samples** per class for train/val/test split
+- Curated images / labels (well, really?)
+
+</div>
+
+@Krizhevsky09: "*Furthermore, we personally verified every label submitted by the labelers*", on CIFAR10 & CIFAR100 paper  
+
+
+:::
+
+::: {.column width=30%}
+
+<center>
+![Pl@ntNet South Western Europe (SWE)](../2026-08-25-slides_citizen_sciences/images/k-southwestern-europe@2x.webp){width=90%}
+</center>
+
+:::
+
+:::
+
+
+<!-------------------------------------------------------------------------- -->
+
+```{python}
+#| echo: false
+import os
+
+required_files = [
+    "../2026-08-25-slides_citizen_sciences/images/lorenz_full_plantnet.svg",
+    "../2026-08-25-slides_citizen_sciences/images/lorenz_full_plantnet_cifar_imagenet.svg",
+    "../2026-08-25-slides_citizen_sciences/images/lorenz_full_plantnet_subsamples.svg",
+    "../2026-08-25-slides_citizen_sciences/images/lorenz_full_plantnet_subsamples_pn300k.svg",
+    "../2026-08-25-slides_citizen_sciences/images/lorenz_pn300k.svg"
+]
+
+if not all(os.path.exists(f) for f in required_files):
+    exec(open('lorentz_curve.py').read())
+```
+
+<!-------------------------------------------------------------------------- -->
+### {{<iconify icon-park-solid:chart-histogram-two>}} Species distribution, long tail & Lorenz curve
+<hr>
+
+:::: {.columns style='display: flex !important'}
+
+::: {.column width=88%}
+
+::: {.r-stack}
+![](../2026-08-25-slides_citizen_sciences/images/lorenz_full_plantnet.svg){.fragment width=97% fragment-index=1}
+
+![](../2026-08-25-slides_citizen_sciences/images/lorenz_full_plantnet_cifar_imagenet.svg){.fragment width=97% fragment-index=2}
+
+![](../2026-08-25-slides_citizen_sciences/images/lorenz_full_plantnet_subsamples.svg){.fragment width=97% fragment-index=3}
+
+:::
+:::{.fragment .fade-in-then-out fragment-index=1}
+
+<center>
+**80% species | 12% images** $\iff$ **20% species | 88% images**
+</center>
+
+:::
+
+
+:::
+
+
+::: {.column style='text-align: center;'}
+
+<br>
+
+<ul>
+  <li class="fragment" data-fragment-index="1">**Pl@ntNet (SWE)**: has a very long tail</li>
+  <li class="fragment" data-fragment-index="2">**CIFAR-100**: balanced</li>
+  <li class="fragment" data-fragment-index="2">**ImageNet**: (approx.) balanced</li>
+    <li class="fragment" data-fragment-index="3">**Pl@ntNet (SWE) - Rand**: subsampling images uniformly from  Pl@ntNet (SWE) distorts the distribution</li>
+</ul>
+
+:::
+
+::::
+
+
+<!-------------------------------------------------------------------------- -->
+
+
+
+
+<!--
+### Taxonomy detour {style="text-align: center;"}
+
+<!--
+Domain: Eukaryota
+Kingdom: Plantae
+Phylum: Tracheophyta
+Class: Magnoliopsida
+Order: Asterales
+Family: Menyanthaceae
+Genus: Nymphoides
+Species: Nymphoides peltata (S.G.Gmel.) Kuntze
+
+
+ -->
+
+
+<!--
+<a href="https://commons.wikimedia.org/wiki/File:Biological_classification_L_Pengo_vflip.svg">Peter Halasz. (User:Pengo)</a>, Public domain, via Wikimedia Commons -->
+
+
+<!-------------------------------------------------------------------------- -->
+### Hierarchical construction of Pl@ntNet-300K {style="text-align: center;"}
+
+
+<center>
+
+::: {.r-stack}
+
+![](../2026-08-25-slides_citizen_sciences/images/sample_genus.svg){.fragment width=75% fragment-index=1}
+
+![](../2026-08-25-slides_citizen_sciences/images/sample_genus_select.svg){.fragment width=75% fragment-index=2}
+
+![](../2026-08-25-slides_citizen_sciences/images/sample_genus_all.svg){.fragment width=75% fragment-index=3}
+:::
+
+
+<ul>
+  <li class="fragment" data-fragment-index="1">Sample at genus level (10%) from all genera present in Pl@ntNet-300k</li>
+  <li class="fragment" data-fragment-index="3">Collect all images of such genera from Pl@ntNet (SWE)</li>
+</ul>
+
+
+</center>
+<!-------------------------------------------------------------------------- -->
+
+
+### {{<iconify icon-park-solid:chart-histogram-two>}} Species distribution, long tail & Lorenz curve
+<hr>
+
+:::: {.columns style='display: flex !important'}
+
+::: {.column width=88%}
+
+::: {.r-stack}
+![](../2026-08-25-slides_citizen_sciences/images/lorenz_full_plantnet_pure.svg){.fragment width=97% fragment-index=1}
+
+![](../2026-08-25-slides_citizen_sciences/images/lorenz_full_plantnet_subsamples_pure.svg){.fragment width=97% fragment-index=2}
+
+![](../2026-08-25-slides_citizen_sciences/images/lorenz_full_plantnet_subsamples_pn300k.svg){.fragment width=97% fragment-index=3}
+
+:::
+:::{.fragment .fade-in-then-out fragment-index=1}
+
+:::
+
+
+:::
+
+
+::: {.column style='text-align: center;'}
+
+<br>
+
+<ul>
+  <li class="fragment" data-fragment-index="1">**Pl@ntNet (SWE)**: has a very long tail</li>
+   <li class="fragment" data-fragment-index="2">**Pl@ntNet (SWE) - Rand**: subsampling images uniformly from  Pl@ntNet (SWE) distorts the distribution</li>
+  <li class="fragment" data-fragment-index="3">**PlantNet-300K**: long tail preserved by genera subsampling
+</li>
+
+</ul>
+
+:::
+
+
+:::{.fragment fragment-index=3}
+:::
+
+
+:::
+<!-------------------------------------------------------------------------- -->
+
+
+<!-------------------------------------------------------------------------- -->
+### Pl@ntNet-300K: Long tail visualization
+<hr>
+<br>
+
+
+```{=html}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+
+<style>
+/* Interactive visualizations: shared Nunito/Plotly styling */
+#plantnet-viz,
+#plantnet-viz *,
+#plots2,
+#plots2 *,
+#alphaControl,
+#alphaControl *,
+#plots3,
+#plots3 *,
+#alphaControl2,
+#alphaControl2 *,
+#all-metrics-softmax-container-2,
+#all-metrics-softmax-container-2 *,
+#all-metrics-softmax-container,
+#all-metrics-softmax-container *,
+#plantnet-comparison-container,
+#plantnet-comparison-container * {
+  font-family: "Nunito", sans-serif !important;
+}
+
+#plots2 svg text,
+#plots3 svg text,
+#all-metrics-softmax-container-2 svg text,
+#all-metrics-softmax-container svg text,
+#plantnet-comparison-container svg text {
+  font-family: "Nunito", sans-serif !important;
+}
+
+#plots2 .xtitle,
+#plots2 .ytitle,
+#plots2 .xtick text,
+#plots2 .ytick text,
+#plots2 .legendtext,
+#plots3 .xtitle,
+#plots3 .ytitle,
+#plots3 .xtick text,
+#plots3 .ytick text,
+#plots3 .legendtext,
+#all-metrics-softmax-container-2 .xtitle,
+#all-metrics-softmax-container-2 .ytitle,
+#all-metrics-softmax-container-2 .xtick text,
+#all-metrics-softmax-container-2 .ytick text,
+#all-metrics-softmax-container-2 .legendtext,
+#all-metrics-softmax-container .xtitle,
+#all-metrics-softmax-container .ytitle,
+#all-metrics-softmax-container .xtick text,
+#all-metrics-softmax-container .ytick text,
+#all-metrics-softmax-container .legendtext,
+#plantnet-comparison-container .xtitle,
+#plantnet-comparison-container .ytitle,
+#plantnet-comparison-container .xtick text,
+#plantnet-comparison-container .ytick text,
+#plantnet-comparison-container .legendtext {
+  font-family: "Nunito", sans-serif !important;
+}
+
+/* PlantNet interactive: bold controls/caption/legend axes */
+#plantnet-viz .scale-btn,
+#plantnet-viz .scale-label,
+#plantnet-viz #image-label,
+#plantnet-viz #plotly-container .js-plotly-plot .legendtext,
+#plantnet-viz #plotly-container .js-plotly-plot .xtitle,
+#plantnet-viz #plotly-container .js-plotly-plot .ytitle {
+  font-weight: 700 !important;
+}
+
+/* Sliders */
+#alphaControl label,
+#alphaControl2 label {
+  font-family: "Nunito", sans-serif !important;
+  font-weight: 700;
+}
+
+#alphaControl input[type="range"],
+#alphaControl2 input[type="range"] {
+  accent-color: #047C90;
+}
+
+#alphaValue,
+#alphaValue2 {
+  font-weight: 700;
+}
+
+/* Plotly legend sizing */
+#plots2,
+#plots3 {
+  max-width: 900px !important;
+}
+
+#plots2 .legend .bg,
+#plots3 .legend .bg {
+  width: 700px !important;
+}
+
+#plots2 .legendtext,
+#plots3 .legendtext {
+  font-size: 12px !important;
+}
+
+/* Preserve the existing cascade of the metric visualizations:
+   the original malformed selector lists applied width: 900px to
+   these elements, while the later rules narrowed the legend box. */
+#all-metrics-softmax-container-2 .scale-btn,
+#all-metrics-softmax-container-2 .scale-label,
+#all-metrics-softmax-container-2 #image-label,
+#all-metrics-softmax-container-2 .legendtext,
+#all-metrics-softmax-container-2 .legend .bg,
+#all-metrics-softmax-container .scale-btn,
+#all-metrics-softmax-container .scale-label,
+#all-metrics-softmax-container #image-label,
+#all-metrics-softmax-container .legendtext,
+#all-metrics-softmax-container .legend .bg {
+  width: 900px !important;
+}
+
+#all-metrics-softmax-container-2 .legend .bg,
+#all-metrics-softmax-container-2 .legend .scrollbox,
+#all-metrics-softmax-container .legend .bg,
+#all-metrics-softmax-container .legend .scrollbox {
+  width: 390px !important;
+}
+
+#all-metrics-softmax-container-2 .legendtext,
+#all-metrics-softmax-container .legendtext {
+  font-size: 11px !important;
+}
+
+#plantnet-comparison-container .xtitle,
+#plantnet-comparison-container .ytitle,
+#plantnet-comparison-container .xtick text,
+#plantnet-comparison-container .ytick text,
+#plantnet-comparison-container .scale-btn,
+#plantnet-comparison-container .scale-label,
+#plantnet-comparison-container #image-label,
+#plantnet-comparison-container .legendtext,
+#plantnet-comparison-container .legend .bg {
+  width: 480px !important;
+}
+
+#plantnet-comparison-container .legendtext {
+  font-size: 11px !important;
+}
+
+#plantnet-comparison-container .legend .scrollbox {
+  width: 480px !important;
+}
+</style>
+
+<div style="text-align: center;">
+
+<div style="width:98%; margin: 0 auto;">
+
+<!-- Custom styles to compact the PlantNet filter menu for slides -->
+
+<div id="plantnet-viz" style="max-width: 1200px; margin: 0 auto;">
+
+  <div id="filter-container" style="margin-bottom: 20px;"></div>
+
+  <!-- Main content area with side-by-side layout -->
+  <div style="display: flex; flex-direction: row; align-items: flex-start; gap: 20px;">
+  <!-- Plot container on the left (wider and shorter) -->
+  <div id="plotly-container" style="flex: 4; height: 400px; width: 65vw; max-width: 65vw; min-width: 200px;"></div>
+
+    <!-- Right sidebar with controls and image preview -->
+    <div style="flex: 1; min-width: 280px; display: flex; flex-direction: column;">
+      <!-- Controls for plot options (moved to align with plot head) -->
+      <div style="display: flex; justify-content: flex-end; margin-bottom: 15px;">
+        <div class="scale-toggle">
+          <span class="scale-label">Y-Scale:</span>
+          <button type="button" id="log-scale-btn" class="scale-btn"
+            onclick="window.setScale('log'); return false;">Log</button>
+          <button type="button" id="linear-scale-btn" class="scale-btn active"
+            onclick="window.setScale('linear'); return false;">Linear</button>
+        </div>
+      </div>
+
+      <!-- Image preview container -->
+      <div id="image-preview-container" style="display: flex; flex-direction: column; justify-content: flex-start; align-items: center; flex: 1;">
+        <div style="margin-bottom: 10px;">Species Preview</div>
+        <img id="preview-image" src="" style="width: 22vw; height: 30vh; border: 1px solid #ccc; display: none; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); object-fit: cover;" />
+        <div id="image-label" style="font-weight: bold; font-size: 8px; min-height: 3.5em; margin-top: 10px; text-align: center; width: 100%; line-height: 1.2;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="../../../../blog/long-tail/plantnet_viz.js"></script>
+
+</div>
+</div>
+
+```
+
+<!-------------------------------------------------------------------------- -->
+
+
+<!-------------------------------------------------------------------------- -->
+### {{<iconify eos-icons:database>}} Details on Pl@ntNet-300K
+<hr>
+<br>
+
+**{{< iconify mdi:bullseye-arrow >}} Goal:**
+Provide a real life scenario for supervised learning, with multi-class and long-tail label distribution
+
+<br>
+
+
+:::: {.columns style='display: flex !important'}
+
+::: {.column }
+
+
+[**Pl@ntNet-300K v1.0 characteristics**]{.underline}:
+
+
+<br>
+
+- **306,146** color images
+- Size: **32 GB**
+- Labels: **1 000+** species
+- Required **2 000 000** volunteers
+:::
+
+
+::: {.column width=55%}
+
+:::{.fragment}
+
+
+<center>
+
+**Neurips (Datasets and Benchmarks track) paper**
+
+[@Garcin_Joly_Bonnet_Affouard_Lombardo_Chouet_Servajean_Lorieul_Salmon2021]
+
+<br>
+
+**Zenodo, 1 click download**
+
+[https://zenodo.org/record/5645731](https://zenodo.org/record/5645731)
+
+<br>
+
+**Code to train models**
+
+[https://github.com/plantnet/PlantNet-300K](https://github.com/plantnet/PlantNet-300K)
+</center>
+
+:::
+
+:::
+
+::::
+
+
+. . .
+
+<br>
+
+<center>
+<b>2026 Update: [Pl@ntNet-300K v2.0](https://zenodo.org/records/10419064) on Zenodo </b>
+</center>
+
+
+<!-- ![](../2025-12-15-ICSDS25/images/plantnet_class_distribution_iucn_status_with_images.svg){width=100%} -->
+
+<!-- More details on my blog post:  [https://josephsalmon.eu/blog/long-tail/](https://josephsalmon.eu/blog/long-tail/) -->
+
+
+<!-------------------------------------------------------------------------- -->
+
+
+<!-------------------------------------------------------------------------- -->
+
+# {.section-background}
+
+
+<center>
+<div style="font-size: 4rem; text-align: center; width: 100%; padding: 0 2rem;">
+Uncertainty quantification with long-tail<br><br>
+<img src="../2026-08-25-slides_citizen_sciences/images/long_tail.svg" alt="Long tail plot" width="80%">
+</div>
+
+<!-------------------------------------------------------------------------- -->
+
+
+<!-------------------------------------------------------------------------- -->
+### {{< iconify mdi:account-group >}} Joint work with
+<hr>
+
+<center>
+
+:::: {.columns}
+
+::: {.column width="34%"}
+
+<div style="text-align: center;">
+
+<img src="../2025-12-15-ICSDS25/images/Tiffany_Ding.jpg" style="width: 300px; height: 300px; object-fit: cover; border-radius: 10px;">
+
+**Tiffany Ding**
+
+UC Berkeley
+
+</div>
+
+:::
+
+::: {.column width="22%"}
+
+<div style="text-align: center;">
+
+within
+
+![](../2024-09-25_slides_sierra/images/plantnet-logo-title.26755cd.svg){width=96%}
+
+</div>
+:::
+
+::: {.column width="34%"}
+
+<div style="text-align: center;">
+
+<img src="../2025-12-15-ICSDS25/images/JB_Fermanian.png" style="width: 300px; height: 300px; object-fit: cover; border-radius: 10px;">
+
+**Jean-Baptiste Fermanian**
+
+Inria
+
+</div>
+
+:::
+
+::::
+
+<br>
+<br>
+
+
+"***Conformal Prediction for Long-Tailed Classification***"
+
+T. Ding, J.-B. Fermanian and J. Salmon
+
+ICLR 2026
+
+</center>
+
+<!-------------------------------------------------------------------------- -->
+
+
+<!-------------------------------------------------------------------------- -->
+
+
+### {{< iconify fluent:people-community-20-filled >}} User centric visualization
+
+
+<!-- ![](images/user-centric-viz.svg){width=74%} -->
+<br>
+
+
+```{python}
+
+import os
+import sys
+import argparse
+import requests
+from dotenv import load_dotenv
+
+
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (X11; Linux x86_64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/124.0.0.0 Safari/537.36"
+    ),
+    "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "en-US,en;q=0.9",
+}
+
+load_dotenv(".env")  # reads .env from the current working directory into os.environ
+
+def is_notebook():
+    try:
+        from IPython import get_ipython
+        return get_ipython() is not None
+    except Exception:
+        return False
+
+def get_url():
+    # In notebook environments, skip argparse entirely
+    if is_notebook():
+        url = os.environ.get("STATS_SOURCE_URL", "")
+        url = url.strip().strip('"').strip("'")
+        return url
+
+
+    # Normal CLI execution
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dotenv", action="store_true", help="Load .env before reading env var")
+    parser.add_argument("--url", help="Override: pass the URL directly on the command line")
+    args = parser.parse_args()
+
+    if args.dotenv:
+        try:
+            from dotenv import load_dotenv
+            load_dotenv()
+            print("[info] Loaded .env")
+        except ImportError:
+            print("[warn] python-dotenv not installed, skipping (`pip install python-dotenv`)")
+
+    url = args.url or os.environ.get("STATS_SOURCE_URL", "")
+    url = url.strip().strip('"').strip("'")
+    return url
+
+
+url = get_url()
+
+if not url:
+    print("[error] No URL found. Set STATS_SOURCE_URL env var, or use --url for a one-off test.")
+    sys.exit(1)
+
+try:
+    resp = requests.get(url, headers=HEADERS, timeout=10)
+    resp.raise_for_status()
+    data = resp.json()
+except Exception:
+    raise RuntimeError("Failed to fetch stats — check STATS_SOURCE_URL is set correctly")
+
+def fmt(n):
+    return f"{n:,}".replace(",", " ") if isinstance(n, int) else n
+
+def display_float(n):
+    return f"{int(n):,}" if isinstance(n, (int, float)) else n
+
+species = fmt(data.get("species", "N/A"))
+illustrated = fmt(data.get("illustrated_species", "N/A"))
+users = fmt(data.get("users", "N/A"))
+queries = fmt(data.get("queries", "N/A"))
+observations = fmt(data.get("observations", "N/A"))
+storage = display_float(data.get("storage", "N/A"))
+
+```
+
+
+<!-- ![](images/user-centric-viz.svg){width=74%} -->
+
+```{python}
+#| echo: false
+import re
+from pathlib import Path
+from IPython.display import HTML
+
+PREFIX = "ucv-"
+SCOPE = ".species-figure"
+
+svg = Path("images/user-centric-viz.svg").read_text(encoding="utf-8")
+svg = re.sub(r"<\?xml.*?\?>|<!DOCTYPE.*?>", "", svg, flags=re.S)
+svg = re.sub(r"<metadata.*?</metadata>|<sodipodi:namedview.*?(/>|</sodipodi:namedview>)", "", svg, flags=re.S).strip()
+
+# 1) scope the CSS inside <style> blocks to the figure only
+def scope_selector(sel):
+    sel = sel.strip()
+    if re.fullmatch(r":root|html|body", sel):
+        return SCOPE
+    sel = re.sub(r"#([A-Za-z_][\w-]*)", lambda m: f"#{PREFIX}{m.group(1)}", sel)  # ids get the prefix too
+    return f"{SCOPE} {sel}"
+
+def scope_css(css):
+    css = re.sub(r"<!\[CDATA\[|\]\]>", "", css)
+    def rule(m):
+        sels = ",".join(scope_selector(s) for s in m.group(2).split(","))
+        return f"{m.group(1)}{sels}{{"
+    return re.sub(r"([{};]|^)\s*([^{}@;]+?)\s*\{", rule, css)
+
+svg = re.sub(r"(<style[^>]*>)(.*?)(</style>)",
+             lambda m: m.group(1) + scope_css(m.group(2)) + m.group(3),
+             svg, flags=re.S)
+
+# if "<script" in svg:
+#     print("[warn] SVG contains <script>: remove it, it would run on the whole page")
+# if "@keyframes" in svg:
+#     print("[warn] SVG has @keyframes: check the animation still works")
+
+# 2) namespace every id so it can never clash with other elements or JS
+ids = sorted(set(re.findall(r'(?<![\w:-])id="([^"]+)"', svg)), key=len, reverse=True)
+svg = re.sub(r'(?<![\w:-])id="([^"]+)"', lambda m: f'id="{PREFIX}{m.group(1)}"', svg)
+for i in ids:
+    svg = re.sub(rf'url\((["\']|&quot;)?#{re.escape(i)}(?=["\'&)])',
+                 lambda m: f'url({m.group(1) or ""}#{PREFIX}{i}', svg)
+    svg = svg.replace(f'href="#{i}"', f'href="#{PREFIX}{i}"')
+
+# 3) fill the placeholder
+svg = svg.replace("__ILLUSTRATED__", str(illustrated))
+
+# 4) make the root <svg> scale to the slide
+def fit_root(m):
+    tag = m.group(0)
+    if "viewBox" not in tag:
+        px = {"": 1, "px": 1, "pt": 4/3, "pc": 16, "mm": 96/25.4, "cm": 96/2.54, "in": 96}
+        size = [re.search(rf'\s{a}="([\d.]+)(px|pt|pc|mm|cm|in)?"', tag) for a in ("width", "height")]
+        if all(size):
+            w, h = (float(s[1]) * px[s[2] or ""] for s in size)
+            tag = tag.replace("<svg", f'<svg viewBox="0 0 {w:g} {h:g}"', 1)
+    tag = re.sub(r'\s(width|height|style)="[^"]*"', "", tag)
+    return tag.replace("<svg", '<svg style="display:block;width:100%;height:auto;max-height:600px;margin:0 auto"', 1)
+
+svg = re.sub(r"<svg\b[^>]*>", fit_root, svg, count=1)
+
+
+# 5) reveal groups one at a time
+STEPS = ["step1", "step2", "step3", "step4", "step5", "step6"]   # order of appearance
+
+for k, name in enumerate(STEPS):
+    match = re.search(rf'<g\b[^>]*?\sid="{PREFIX}{name}"[^>]*>', svg)
+    if not match:
+        raise ValueError(f"No <g> with id '{name}' in the SVG")
+    tag = match.group(0)
+    if re.search(r'\sclass="', tag):
+        new = re.sub(r'(\sclass=")', r'\1fragment ', tag)
+    else:
+        new = tag.replace("<g", '<g class="fragment"', 1)
+    new = new.replace("<g", f'<g data-fragment-index="{k}"', 1)
+    svg = svg.replace(tag, new, 1)
+
+HTML(f'<div class="species-figure">{svg}</div>')
+```
+<!-------------------------------------------------------------------------- -->
+
+
+<!-------------------------------------------------------------------------- -->
+### {{<iconify icon-park-solid:chart-histogram-two>}}  (Split) Conformal Prediction [@vovk2005algorithmic]
+<hr>
+
+<br>
+**{{< iconify mdi:bullseye-arrow >}} Goal:**
+
+For an input image $X$, propose the most probable classes $y$ with **confidence level** $1-\alpha$ (with small $\alpha$)
+
+<br>
+<br>
+
+. . .
+
+**{{< iconify mdi:lightbulb-on >}} Main idea:** Return classes with predicted **score** above a threshold:
+
+$$
+\mathcal{C}_{\alpha}(X) = \big\{ y : s(X,y) \geq t_\alpha \big\}
+$$
+
+
+{{< iconify mdi:arrow-right-bold >}} **In classification**: a common conformal score is $s(x,y) = \hat{p}(y|x)$ (*e.g.,* softmax scores).
+
+<br>
+<br>
+
+. . .
+
+**{{< iconify mdi:swap-horizontal >}} Key assumption:** The data calibration $(X_i, Y_i)$ are **exchangeable** with the tested points.
+
+<br>
+<br>
+
+. . .
+
+
+**Conformal prediction**: sets $t_{\alpha}$ as the $(1-\alpha)$ quantile of the scores on a calibration set
+
+
+<!-------------------------------------------------------------------------- -->
+
+
+<!-------------------------------------------------------------------------- -->
+### {{< iconify ic:round-tune >}} Optimal sets [@sadinle2019least]
+<hr>
+
+:::: {.columns}
+
+::: {.column width="48%"}
+
+**Marginal (or standard) coverage** targets:
+
+$$\mathbb{P}\big[ Y \in \mathcal{C}_{\alpha}(X) \big ] \geq 1 - \alpha.$$
+
+:::
+
+::: {.column width="48%"}
+
+::: {.fragment}
+
+**Class conditional coverage** targets:
+
+$$\forall y,\quad  \mathbb{P}\big[ Y \in \mathcal{C}_\alpha(X) | Y=y \big ] \geq 1 - \alpha.$$
+
+:::
+
+:::
+
+::::
+
+::: {.fragment}
+
+:::: {.columns}
+
+::: {.column width="48%"}
+
+
+::: {.thenv data-text="Theorem (Informal)"}
+
+
+The optimal set of minimum size and **marginal coverage** of at least $1-\alpha$ is:
+$$
+\mathcal{C}_{\alpha}(x) = \left\{ y : p(y|x) \geq t_\alpha \right\}
+$$
+:::
+
+:::
+
+::: {.column width="48%"}
+
+::: {.fragment}
+
+::: {.thenv data-text="Theorem (Informal)"}
+
+The optimal set of minimum size and **conditional coverage** of at least $1-\alpha$ is:
+$$
+\mathcal{C}_{\alpha}(x) = \left\{ y : p(y|x) \geq t_\alpha^{y} \right\}
+$$
+:::
+
+:::
+
+:::
+
+::::
+
+:::
+
+<br>
+
+
+:::: {.columns}
+
+::: {.column width="48%"}
+::: {.fragment}
+
+**Marginal:**
+
+calibrate $t_{\alpha}$ on **whole calibration set** $(X_i, Y_i)_{i=1}^n$
+
+:::
+:::
+
+::: {.column width="48%"}
+
+::: {.fragment}
+
+**Conditional:**
+
+calibrate $t_{\alpha}^y$ **only on** $(X_i, Y_i)$ such that $Y_i = y$
+
+:::
+:::
+
+::::
+
+<!-------------------------------------------------------------------------- -->
+
+
+<!-------------------------------------------------------------------------- -->
+### Interactive optimal set visualization
+<hr>
+
+
+<!-- XXX: inverser l'ordre + naming wrong. -->
+
+```{=html}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+
+
+
+<div style="width:50%; margin:0 auto;">
+
+  <div id="plots2"
+       style="width:100%; max-width:800px; overflow-x:auto;">
+  </div>
+
+  <div id="alphaControl"
+       style="display:flex; align-items:center; justify-content:center; gap:12px;">
+
+    <label for="alphaSlider">
+      <span class="math inline">\(\alpha=\)</span>
+      <span id="alphaValue">0.15</span>
+    </label>
+
+    <input
+      type="range"
+      id="alphaSlider"
+      min="0.001"
+      max="0.20"
+      step="0.001"
+      value="0.15"
+    >
+
+  </div>
+</div>
+
+<script type="module"
+        src="../../../../blog/long-tail/subplot_viz.js">
+</script>
+```
+<!-------------------------------------------------------------------------- -->
+
+
+### Class conditional: useless for long-tail
+<hr>
+
+<br>
+<br>
+
+```{=html}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+
+
+
+
+
+<div id="all-metrics-softmax-container-2"
+     style="width: 100%; height: 450px; margin: 20px 0;">
+</div>
+
+<script type="module"
+        src="../2026-08-25-slides_citizen_sciences/all_metrics_softmax_viz_no_yellow.js">
+</script>
+```
+<center>
+FracBelow50%: proportion of classes with low coverage (below 50%)
+</center>
+
+<!-------------------------------------------------------------------------- -->
+
+
+<!-------------------------------------------------------------------------- -->
+### Targeting Macro-Coverage
+<hr>
+
+**{{< iconify mdi:bullseye-arrow >}} Goal:** Average coverage across all classes (better for long-tail!)
+
+
+::::{.columns}
+
+::: {.column width="15%"}
+:::
+
+
+::: {.column width="70%"}
+
+$$
+\text{MacroCoverage} = \frac{1}{|\mathcal{Y}|} \sum_{y \in \mathcal{Y}} \mathbb{P}\big( Y \in \mathcal{C}(X) \, | \, Y = y \big)
+$$
+
+::: {.fragment}
+
+::: {.thenv data-text="Theorem (Informal)"}
+
+The optimal set of minimum size and **Macro-Coverage** of at least $1-\alpha$ is:
+$$
+\mathcal{C}_{\alpha}(x) = \left\{ y : \frac{p(y|x)}{p(y)} \geq t_\alpha \right\}
+$$
+
+:::
+
+:::
+
+:::
+
+::: {.column width="15%"}
+
+:::
+
+::::
+
+
+::: {.fragment}
+
+<br>
+
+{{< iconify mdi:arrow-right-bold >}} Introduce a new conformal score, **Prevalence Adjusted Softmax (PAS)** : $s(x,y) = \frac{\hat{p}(y|x)}{\hat{p}(y)}$
+
+:::
+<!-------------------------------------------------------------------------- -->
+
+
+<!-------------------------------------------------------------------------- -->
+### Interactive optimal set visualization (II)
+<hr>
+
+```{=html}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+
+
+
+<div style="width:50%; margin:0 auto;">
+  <div id="plots3" style="width:100%; max-width:800px; overflow-x:auto;"></div>
+  <div id="alphaControl2" style="display:flex; align-items:center; justify-content:center; gap:12px;">
+    <label for="alphaSlider2">
+      <span class="math inline">\(\alpha=\)</span>
+      <span id="alphaValue2">0.15</span>
+    </label>
+    <input type="range" id="alphaSlider2" min="0.001" max="0.20" step="0.001" value="0.15">
+  </div>
+</div>
+<script type="module" src="../../../../blog/long-tail/subplot_viz_3.js"></script>
+```
+<!-------------------------------------------------------------------------- -->
+
+
+<!-------------------------------------------------------------------------- -->
+### Experiments on Pl@ntNet-300K
+
+<hr>
+<br>
+
+```{=html}
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+
+
+
+
+
+<div id="all-metrics-softmax-container" style="width: 100%; height: 450px; margin: 20px 0;">
+</div>
+
+<script type="module" src="../2026-08-25-slides_citizen_sciences/all_metrics_softmax_viz.js"></script>
+```
+
+<!-------------------------------------------------------------------------- -->
+
+
+<!-------------------------------------------------------------------------- -->
+### Generalization : weighted Macro-Coverage
+<hr>
+
+
+For user-chosen class weights $\omega$  with $\omega(y)\geq 0$ and $\sum_{y \in \mathcal{Y}} \omega(y)=1$, define the _$\omega$-weighted macro-coverage_ :
+
+
+::::{.columns}
+
+::: {.column width="15%"}
+:::
+
+
+::: {.column width="70%"}
+
+$$
+\begin{align}
+    \mathrm{MacroCov}_{\omega}(\mathcal{C}) =
+    \sum_{y \in \mathcal{Y}} \omega(y) \mathbb{P}(Y \in \mathcal{C}(X) \mid Y = y).
+\end{align}
+$$
+
+::: {.fragment}
+
+::: {.thenv data-text="Theorem (Informal)"}
+
+The optimal set of minimum size and **Macro-Coverage** of at least $1-\alpha$ is:
+$$
+  \begin{align}
+    \mathcal{C}^*(x) = \left\{ y \in \mathcal{Y} : \omega(y) \dfrac{p(y|x)}{p(y)} \geq t\right\},
+  \end{align}
+$$
+
+:::
+
+:::
+
+:::
+
+::: {.column width="15%"}
+
+:::
+
+::::
+
+
+::: {.fragment}
+
+<br>
+
+{{< iconify mdi:arrow-right-bold >}} Introduce a new conformal score, **Weighted Prevalence Adjusted Softmax (WPAS)** : $s(x,y) = \omega(y) \frac{\hat{p}(y|x)}{\hat{p}(y)}$
+
+:::
+<!-------------------------------------------------------------------------- -->
+
+
+<!-------------------------------------------------------------------------- -->
+### Experiments on Pl@ntNet-300K: endangered species
+<hr>
+
+**{{< iconify mdi:bullseye-arrow >}} Goal:**  handle at-risk species in Pl@ntNet-300K,  weight by $\gamma \geq 1$ times more at-risk species:
+
+$$
+\omega(y) = \begin{cases}
+    \frac{\gamma}{W} & \text{if } y \in \mathcal{Y}_{\text{at-risk}} \quad (\text{with } W = \gamma|\mathcal{Y}_{\text{at-risk}}| + |\mathcal{Y} \setminus \mathcal{Y}_{\text{at-risk}}|)\\
+    \frac{1}{W} & \text{otherwise},
+\end{cases}
+$$
+
+. . .
+
+
+```{=html}
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+
+
+
+<div id="plantnet-comparison-container" style="width: 100%; height: 500px; margin: 20px 0;">
+</div>
+
+<script type="module" src="../../../blog/long-tail/plantnet_comparison_viz.js"></script>
+```
+<!-------------------------------------------------------------------------- -->
+
+
+<!-------------------------------------------------------------------------- -->
+### Take home message
+
+<hr>
+
+
+:::: {.columns}
+
+::: {.column width="73%"}
+
+<br>
+
+- Challenges in citizen science: many, varied and needing more attention
+- Prediction: theory can guide which prediction set to display
+:::
+
+
+::: {.column width="27%"}
+
+![](../2026-08-25-slides_citizen_sciences/images/contact_js_short.svg)
+<!-- ![](https://raw.githubusercontent.com/josephsalmon/OrganizationFiles/master/inkscape/images/contact_js.svg) -->
+
+:::
+::::
+
+
+:::: {.columns}
+
+::: {.column width="24%"}
+**Dataset release**:
+:::
+
+::: {.column width="76%"}
+
+- Pl@ntNet-300K-v2: [https://zenodo.org/records/10419064](https://zenodo.org/records/10419064)
+- Pl@ntNet-CrowdSWE: [https://zenodo.org/records/10782465](https://zenodo.org/records/10782465)
+:::
+::::
+
+
+:::: {.columns}
+
+::: {.column width="24%"}
+**Code release**:
+:::
+
+::: {.column width="76%"}
+
+- Toolbox: [https://peerannot.github.io/](https://peerannot.github.io/)
+- Some benchmarks: [https://benchopt.github.io/](https://benchopt.github.io/)
+:::
+::::
+
+:::: {.columns}
+
+::: {.column width="24%"}
+**Future work**
+:::
+
+::: {.column width="76%"}
+
+- Handling label **hierarchy**
+- Human–computer interaction / **performative learning** / model collapse
+- Improve robustness to **adversarial** users
+- Improve label **agregation**, leverage gamification  (*e.g.*, [theplantgame.com](https://theplantgame.com)), etc.
+:::
+::::
+<!-------------------------------------------------------------------------- -->
+
+
+# References {.section-background}
+
+
+<!----------------------------------------------------------------------- -->
+### References
+<hr>
+
+::: {#refs}
+:::
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const refs = document.getElementById('refs');
+    if (refs) {
+        refs.innerHTML = refs.innerHTML.replace(/Salmon, J\./g, '<strong>Salmon, J.</strong>');
+    }
+});
+</script>
+<!-------------------------------------------------------------------------- -->
